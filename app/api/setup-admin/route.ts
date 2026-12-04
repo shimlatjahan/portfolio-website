@@ -4,8 +4,8 @@ import { MongoClient } from "mongodb";
 
 export async function GET() {
   try {
-    const email = process.env.ADMIN_EMAIL;
-    const password = process.env.ADMIN_PASSWORD;
+    const email = process.env.ADMIN_EMAIL?.trim();
+    const password = process.env.ADMIN_PASSWORD?.trim();
 
     if (!email || !password) {
       return NextResponse.json({ success: false, error: "ADMIN_EMAIL or ADMIN_PASSWORD missing in .env.local" }, { status: 400 });
@@ -41,3 +41,4 @@ export async function GET() {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
+
