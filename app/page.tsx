@@ -75,7 +75,7 @@ export default async function HomePage() {
             <div className="relative p-1.5 rounded-3xl bg-gradient-to-tr from-fuchsia-500 via-rose-500 to-amber-400 shadow-[0_0_60px_rgba(217,70,239,0.4)]">
               <div className="w-64 h-64 sm:w-80 sm:h-80 rounded-[20px] overflow-hidden bg-[#181030]">
                 <img
-                  src={profile?.avatarUrl || "/shimlat photo.jpeg"}
+                  src={profile?.avatarUrl || "/WhatsApp Image 2026-10-05 at 8.22.22 PM.jpeg"}
                   alt={profile?.fullName || "Shimlat Jahan Sonia"}
                   className="w-full h-full object-cover"
                 />
