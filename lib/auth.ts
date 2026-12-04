@@ -6,6 +6,7 @@ const client = new MongoClient(process.env.MONGODB_URI!);
 const db = client.db();
 
 export const auth = betterAuth({
+  trustedOrigins: ["http://localhost:3000", "https://*.vercel.app", "https://portfolio-website-alpha-pied-vud96z359c.vercel.app"],
   database: mongodbAdapter(db),
   emailAndPassword: {
     enabled: true,
@@ -22,4 +23,5 @@ export const auth = betterAuth({
     },
   },
 });
+
 
