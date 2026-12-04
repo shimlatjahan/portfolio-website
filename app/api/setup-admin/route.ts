@@ -1,7 +1,7 @@
 ﻿import { NextResponse } from "next/server";
+import mongoose from "mongoose";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
-import { User } from "@/models/User";
 
 export async function GET() {
   try {
@@ -13,7 +13,14 @@ export async function GET() {
       return NextResponse.json({ error: "ADMIN_EMAIL or ADMIN_PASSWORD missing" }, { status: 400 });
     }
 
-    // Better Auth-এর নিজস্ব সিস্টেমে ইউজার তৈরি করা
+    // পুরোনো কোনো ইউজার বা অ্যাকাউন্ট থাকলে পরিষ্কার করা
+    const db = mongoose.connection.db;
+    if (db) {
+      await db.collection("user").deleteMany({ email });
+      await db.collection("account").deleteMany({ accountId: email });
+    }
+
+    // Better Auth-এর নিজস্ব সিস্টেমে অ্যাডমিন তৈরি করা
     const res = await auth.api.signUpEmail({
       body: {
         email,
@@ -22,12 +29,10 @@ export async function GET() {
       },
     });
 
-    // Mongoose User মডেলেও role: "admin" নিশ্চিত করা
-    await User.findOneAndUpdate(
-      { email },
-      { name: "Shimlat Jahan Sonia", email, role: "admin" },
-      { upsert: true }
-    );
+    // রোল admin সেট করা
+    if (db) {
+      await db.collection("user").updateOne({ email }, { $set: { role: "admin" } });
+    }
 
     return NextResponse.json({
       success: true,
@@ -35,10 +40,8 @@ export async function GET() {
       email,
       userId: res?.user?.id,
     });
-  } catch (err: any) {
-    return NextResponse.json({
-      success: false,
-      error: err?.message || "Setup failed",
-    }, { status: 500 });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Setup failed";
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }
